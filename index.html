@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cambridge Traffic Optimizer — AI-Powered Urban Mobility</title>
+<style>
+  /* ── RESET & BASE ────────────────────────────────────── */
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0a0e1a;--surface:#111827;--card:#1e293b;
+    --accent:#06d6a0;--accent2:#118ab2;--accent3:#ef476f;--accent4:#ffd166;
+    --text:#e2e8f0;--muted:#94a3b8;
+    --grad:linear-gradient(135deg,#06d6a0,#118ab2);
+    --grad2:linear-gradient(135deg,#ef476f,#ffd166);
+  }
+  html{scroll-behavior:smooth;font-size:16px}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+  ::selection{background:var(--accent);color:var(--bg)}
+
+  /* ── SCROLLBAR ───────────────────────────────────────── */
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--accent2);border-radius:4px}
+
+  /* ── UTILITY ─────────────────────────────────────────── */
+  .container{max-width:1200px;margin:0 auto;padding:0 24px}
+  .section{padding:100px 0}
+  .section-label{text-transform:uppercase;font-size:.75rem;letter-spacing:3px;color:var(--accent);margin-bottom:8px}
+  .section-title{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;margin-bottom:16px;line-height:1.2}
+  .section-sub{color:var(--muted);max-width:600px;font-size:1.05rem;margin-bottom:48px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border:none;border-radius:50px;font-size:1rem;font-weight:600;cursor:pointer;transition:.3s}
+  .btn-primary{background:var(--grad);color:var(--bg)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(6,214,160,.35)}
+  .btn-outline{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+  .btn-outline:hover{background:var(--accent);color:var(--bg)}
+  .glow{filter:drop-shadow(0 0 20px rgba(6,214,160,.4))}
+
+  /* ── NAV ──────────────────────────────────────────────── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 0;transition:background .3s}
+  nav.scrolled{background:rgba(10,14,26,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.05)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between}
+  .logo{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:10px}
+  .logo-icon{width:36px;height:36px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:1.1rem}
+  .nav-links{display:flex;gap:32px;list-style:none}
+  .nav-links a{color:var(--muted);font-size:.9rem;font-weight:500;transition:.2s;position:relative}
+  .nav-links a:hover{color:var(--accent)}
+  .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent);transition:.3s}
+  .nav-links a:hover::after{width:100%}
+
+  /* ── HERO ─────────────────────────────────────────────── */
+  .hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;z-index:0}
+  .hero-bg canvas{width:100%;height:100%}
+  .hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(6,214,160,.08),transparent 60%),radial-gradient(ellipse at 70% 30%,rgba(17,138,178,.08),transparent 50%)}
+  .hero-content{position:relative;z-index:2;max-width:700px}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(6,214,160,.1);border:1px solid rgba(6,214,160,.25);padding:6px 16px;border-radius:50px;font-size:.8rem;color:var(--accent);margin-bottom:24px}
+  .hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:900;line-height:1.1;margin-bottom:20px}
+  .hero h1 .highlight{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero p{font-size:1.15rem;color:var(--muted);margin-bottom:36px;max-width:540px}
+  .hero-buttons{display:flex;gap:16px;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:48px;margin-top:64px}
+  .hero-stat .num{font-size:2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero-stat .label{font-size:.8rem;color:var(--muted);margin-top:2px}
+  .hero-visual{position:absolute;right:-60px;top:50%;transform:translateY(-50%);width:500px;height:500px;z-index:1;opacity:.6}
+
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  .animate-in{opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}
+  .animate-in.visible{opacity:1;transform:translateY(0)}
+
+  /* ── LIVE DASHBOARD ──────────────────────────────────── */
+  #dashboard{background:var(--surface)}
+  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-bottom:40px}
+  .dash-card{background:var(--card);border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,.05);transition:.3s;position:relative;overflow:hidden}
+  .dash-card:hover{transform:translateY(-4px);border-color:rgba(6,214,160,.2);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .dash-card .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;margin-bottom:16px}
+  .dash-card .value{font-size:2rem;font-weight:800;margin-bottom:4px}
+  .dash-card .label{font-size:.85rem;color:var(--muted)}
+  .dash-card .trend{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:3px 10px;border-radius:50px;margin-top:10px}
+  .trend-up{background:rgba(6,214,160,.15);color:var(--accent)}
+  .trend-down{background:rgba(239,71,111,.15);color:var(--accent3)}
+  .chart-container{background:var(--card);border-radius:16px;padding:32px;border:1px solid rgba(255,255,255,.05)}
+  .chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+  .chart-tabs{display:flex;gap:8px}
+  .chart-tab{padding:6px 16px;border-radius:50px;font-size:.8rem;cursor:pointer;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--muted);transition:.2s}
+  .chart-tab.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  canvas.chart{width:100%!important;height:300px!important}
+
+  /* ── FEATURES ─────────────────────────────────────────── */
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+  .feature-card{background:var(--card);border-radius:20px;padding:36px;border:1px solid rgba(255,255,255,.05);transition:.3s;cursor:default;position:relative;overflow:hidden}
+  .feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:.4s}
+  .feature-card:hover::before{transform:scaleX(1)}
+  .feature-card:hover{transform:translateY(-6px);border-color:rgba(6,214,160,.15);box-shadow:0 16px 48px rgba(0,0,0,.3)}
+  .feature-icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;margin-bottom:20px}
+  .feature-card h3{font-size:1.2rem;font-weight:700;margin-bottom:10px}
+  .feature-card p{color:var(--muted);font-size:.95rem;line-height:1.6}
+  .feature-tag{display:inline-block;margin-top:14px;font-size:.75rem;padding:4px 12px;border-radius:50px;background:rgba(6,214,160,.1);color:var(--accent)}
+
+  /* ── ROUTE PLANNER ───────────────────────────────────── */
+  #planner{background:var(--surface)}
+  .planner-layout{display:grid;grid-template-columns:400px 1fr;gap:32px;align-items:start}
+  .planner-form{background:var(--card);border-radius:20px;padding:32px;border:1px solid rgba(255,255,255,.05)}
+  .form-group{margin-bottom:20px}
+  .form-group label{display:block;font-size:.85rem;font-weight:600;margin-bottom:8px;color:var(--muted)}
+  .form-group input,.form-group select{width:100%;padding:12px 16px;background:var(--surface);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:var(--text);font-size:.95rem;transition:.2s;outline:none}
+  .form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(6,214,160,.15)}
+  .form-group select{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .slider-group{margin-bottom:20px}
+  .slider-group label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+  .slider-group input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointer}
+  .prefs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+  .pref-chip{display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--surface);border:1px solid rgba(255,255,255,.1);border-radius:12px;font-size:.8rem;cursor:pointer;transition:.2s;user-select:none}
+  .pref-chip:hover{border-color:var(--accent)}
+  .pref-chip.active{background:rgba(6,214,160,.1);border-color:var(--accent);color:var(--accent)}
+  .pref-chip .check{width:16px;height:16px;border-radius:4px;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:.6rem;transition:.2s;flex-shrink:0}
+  .pref-chip.active .check{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+
+  .map-container{background:var(--card);border-radius:20px;border:1px solid rgba(255,255,255,.05);overflow:hidden;min-height:560px;position:relative}
+  .map-canvas{width:100%;height:560px}
+  .route-result{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(17,24,39,.95) 30%);padding:32px 24px 24px;display:none}
+  .route-result.show{display:block;animation:slideUp .5s ease}
+  .route-cards{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+  .route-option{min-width:200px;background:var(--surface);border-radius:14px;padding:16px;border:2px solid transparent;cursor:pointer;transition:.2s;flex-shrink:0}
+  .route-option:hover,.route-option.selected{border-color:var(--accent)}
+  .route-option .ro-type{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:6px}
+  .route-option .ro-time{font-size:1.4rem;font-weight:800}
+  .route-option .ro-detail{font-size:.8rem;color:var(--muted);margin-top:4px}
+  .ro-badge{display:inline-block;padding:2px 8px;border-radius:50px;font-size:.65rem;font-weight:700;margin-left:6px}
+  .ro-badge.green{background:rgba(6,214,160,.15);color:var(--accent)}
+  .ro-badge.yellow{background:rgba(255,209,102,.15);color:var(--accent4)}
+
+  /* ── ECOSYSTEM ───────────────────────────────────────── */
+  .eco-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+  .eco-card{background:var(--card);border-radius:20px;padding:32px;text-align:center;border:1px solid rgba(255,255,255,.05);transition:.3s}
+  .eco-card:hover{transform:translateY(-4px);border-color:rgba(17,138,178,.2)}
+  .eco-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:2rem}
+  .eco-card h3{font-size:1.1rem;font-weight:700;margin-bottom:6px}
+  .eco-card p{font-size:.85rem;color:var(--muted);line-height:1.5}
+  .eco-tag{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:50px;font-size:.7rem;font-weight:600}
+
+  /* ── PROBLEM STATEMENT ──────────────────────────────── */
+  #problem{background:var(--surface);position:relative;overflow:hidden}
+  #problem::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 80%,rgba(239,71,111,.06),transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(255,209,102,.06),transparent 50%)}
+  .problem-hero{text-align:center;margin-bottom:64px}
+  .problem-hero .section-title{font-size:clamp(2rem,4.5vw,3rem);max-width:800px;margin:0 auto 16px}
+  .problem-questions{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:64px}
+  .problem-card{position:relative;background:linear-gradient(135deg,rgba(239,71,111,.06),rgba(255,209,102,.06));border-radius:24px;padding:40px 36px;border:1px solid rgba(239,71,111,.15);transition:.4s;overflow:hidden}
+  .problem-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--grad2)}
+  .problem-card:hover{transform:translateY(-6px);border-color:rgba(239,71,111,.3);box-shadow:0 20px 60px rgba(239,71,111,.12)}
+  .problem-card .pq-number{font-size:4rem;font-weight:900;line-height:1;opacity:.12;position:absolute;top:16px;right:24px;color:var(--accent3)}
+  .problem-card .pq-icon{font-size:2.2rem;margin-bottom:16px}
+  .problem-card h3{font-size:1.3rem;font-weight:800;margin-bottom:12px;line-height:1.3}
+  .problem-card p{color:var(--muted);font-size:.95rem;line-height:1.7}
+  .crisis-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-bottom:0}
+  .crisis-stat{background:var(--card);border-radius:16px;padding:24px 20px;text-align:center;border:1px solid rgba(239,71,111,.1);transition:.3s}
+  .crisis-stat:hover{border-color:rgba(239,71,111,.3);transform:translateY(-3px)}
+  .crisis-stat .cs-value{font-size:2rem;font-weight:900;background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .crisis-stat .cs-label{font-size:.8rem;color:var(--muted);margin-top:6px;line-height:1.4}
+
+  /* ── SOLUTIONS ──────────────────────────────────────── */
+  #solutions{position:relative;overflow:hidden}
+  #solutions::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(6,214,160,.04),transparent 60%)}
+  .solution-intro{max-width:700px;margin-bottom:56px}
+  .solutions-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .solution-card{background:var(--card);border-radius:20px;padding:32px;border:1px solid rgba(255,255,255,.05);position:relative;overflow:hidden;transition:.4s}
+  .solution-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:.5s}
+  .solution-card:hover::after{transform:scaleX(1)}
+  .solution-card:hover{transform:translateY(-6px);border-color:rgba(6,214,160,.2);box-shadow:0 16px 50px rgba(0,0,0,.3)}
+  .solution-card .sol-icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;margin-bottom:18px}
+  .solution-card h3{font-size:1.15rem;font-weight:700;margin-bottom:8px}
+  .solution-card p{color:var(--muted);font-size:.9rem;line-height:1.7;margin-bottom:14px}
+  .sol-metrics{display:flex;gap:16px;flex-wrap:wrap}
+  .sol-metric{display:flex;align-items:center;gap:6px;font-size:.78rem;padding:5px 12px;border-radius:50px;background:rgba(6,214,160,.08);color:var(--accent)}
+  .sol-answers{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent3);margin-bottom:10px;font-weight:600}
+
+  /* ── ROADMAP / TIMELINE ────────────────────────────── */
+  #roadmap{background:var(--surface);position:relative;overflow:hidden}
+  .timeline{position:relative;max-width:900px;margin:0 auto}
+  .timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--accent2),#a78bfa);transform:translateX(-50%)}
+  .tl-item{display:flex;align-items:center;margin-bottom:48px;position:relative}
+  .tl-item:nth-child(odd){flex-direction:row-reverse;text-align:right}
+  .tl-item:nth-child(odd) .tl-content{margin-right:auto;margin-left:48px}
+  .tl-item:nth-child(even) .tl-content{margin-left:auto;margin-right:48px}
+  .tl-content{width:42%;background:var(--card);border-radius:16px;padding:28px;border:1px solid rgba(255,255,255,.06);transition:.3s}
+  .tl-content:hover{border-color:rgba(6,214,160,.2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .tl-dot{position:absolute;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;border:3px solid var(--accent);background:var(--bg);z-index:1}
+  .tl-phase{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:6px;font-weight:600}
+  .tl-content h3{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+  .tl-content p{font-size:.88rem;color:var(--muted);line-height:1.6}
+  .tl-content .tl-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .tl-content .tl-tags span{font-size:.7rem;padding:3px 10px;border-radius:50px;background:rgba(6,214,160,.08);color:var(--accent)}
+  .tl-item:nth-child(odd) .tl-content .tl-tags{justify-content:flex-end}
+
+  /* ── BEFORE/AFTER COMPARISON ───────────────────────── */
+  .comparison-strip{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;background:var(--card);border-radius:20px;padding:40px 36px;border:1px solid rgba(255,255,255,.05);margin-top:56px}
+  .comp-side{text-align:center}
+  .comp-side h4{font-size:1rem;font-weight:700;margin-bottom:16px}
+  .comp-side.before h4{color:var(--accent3)}
+  .comp-side.after h4{color:var(--accent)}
+  .comp-items{display:flex;flex-direction:column;gap:12px}
+  .comp-item{font-size:.9rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .comp-side.before .comp-item::before{content:'✕';color:var(--accent3);font-weight:700;font-size:.75rem}
+  .comp-side.after .comp-item::before{content:'✓';color:var(--accent);font-weight:700;font-size:.75rem}
+  .comp-arrow{font-size:2.5rem;color:var(--accent);animation:float 3s ease-in-out infinite}
+
+  /* ── ANSWER LINK BUTTONS ───────────────────────────── */
+  .answer-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:10px 20px;border-radius:50px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid rgba(6,214,160,.3);background:rgba(6,214,160,.06);color:var(--accent);transition:.3s;text-decoration:none}
+  .answer-link:hover{background:rgba(6,214,160,.15);border-color:var(--accent);transform:translateY(-2px)}
+  .answer-link svg{width:14px;height:14px;transition:transform .3s}
+  .answer-link:hover svg{transform:translateX(3px)}
+
+  /* ── ANSWER SUMMARY BRIDGE ─────────────────────────── */
+  .answer-bridge{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:48px}
+  .answer-summary{background:var(--card);border-radius:16px;padding:24px 28px;border-left:4px solid var(--accent);position:relative;transition:.3s}
+  .answer-summary:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.2)}
+  .answer-summary .as-q{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent3);margin-bottom:6px;font-weight:600}
+  .answer-summary .as-a{font-size:.95rem;font-weight:600;line-height:1.5}
+  .answer-summary .as-a span{color:var(--accent)}
+
+  /* ── IMPACT COUNTER ──────────────────────────────────── */
+  #impact{background:var(--grad);padding:80px 0;text-align:center;position:relative;overflow:hidden}
+  #impact::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0v60M0 30h60' stroke='rgba(255,255,255,0.08)' stroke-width='1'/%3E%3C/svg%3E")}
+  #impact *{color:var(--bg)}
+  .impact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative}
+  .impact-item .number{font-size:3rem;font-weight:900}
+  .impact-item .suffix{font-size:1.2rem;font-weight:600}
+  .impact-item .desc{font-size:.85rem;opacity:.7;margin-top:4px}
+
+  /* ── CTA ──────────────────────────────────────────────── */
+  #cta{text-align:center;padding:120px 0}
+  #cta .section-title{max-width:600px;margin:0 auto 16px}
+  #cta .section-sub{margin:0 auto 36px}
+
+  /* ── FOOTER ──────────────────────────────────────────── */
+  footer{padding:40px 0;border-top:1px solid rgba(255,255,255,.05);text-align:center;font-size:.8rem;color:var(--muted)}
+
+  /* ── AI SIMULATION PANEL ──────────────────────────────── */
+  .sim-panel{background:var(--card);border-radius:20px;padding:32px;border:1px solid rgba(255,255,255,.05);margin-top:40px}
+  .sim-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+  .sim-controls{display:flex;gap:8px}
+  .sim-btn{padding:8px 20px;border-radius:50px;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--text);cursor:pointer;font-size:.85rem;transition:.2s}
+  .sim-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .sim-btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .sim-canvas-wrap{position:relative;border-radius:16px;overflow:hidden;background:var(--surface)}
+  .sim-legend{display:flex;gap:20px;margin-top:16px;flex-wrap:wrap}
+  .sim-legend-item{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+  .sim-legend-item .dot{width:10px;height:10px;border-radius:50%}
+
+  /* ── RESPONSIVE ──────────────────────────────────────── */
+  @media(max-width:900px){
+    .planner-layout{grid-template-columns:1fr}
+    .hero-stats{gap:24px}
+    .hero-visual{display:none}
+    .impact-grid{grid-template-columns:repeat(2,1fr)}
+    .nav-links{display:none}
+    .problem-questions{grid-template-columns:1fr}
+    .crisis-stats{grid-template-columns:repeat(2,1fr)}
+    .solutions-grid{grid-template-columns:1fr}
+    .timeline::before{left:20px}
+    .tl-item,.tl-item:nth-child(odd){flex-direction:column;text-align:left}
+    .tl-item .tl-content,.tl-item:nth-child(odd) .tl-content,.tl-item:nth-child(even) .tl-content{width:100%;margin:0 0 0 48px}
+    .tl-dot{left:20px}
+    .tl-item:nth-child(odd) .tl-content .tl-tags{justify-content:flex-start}
+    .comparison-strip{grid-template-columns:1fr;text-align:center}
+    .comp-arrow{transform:rotate(90deg)}
+    .answer-bridge{grid-template-columns:1fr}
+  }
+  @media(max-width:600px){
+    .hero h1{font-size:2rem}
+    .features-grid{grid-template-columns:1fr}
+    .impact-grid{grid-template-columns:1fr}
+    .crisis-stats{grid-template-columns:1fr}
+  }
+
+  /* ── PARTICLES ────────────────────────────────────────── */
+  #particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+  /* ── TOAST / NOTIFICATION ────────────────────────────── */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid rgba(6,214,160,.3);border-radius:14px;padding:16px 24px;display:flex;align-items:center;gap:12px;z-index:9999;animation:slideUp .4s ease;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+  .toast .t-icon{width:36px;height:36px;border-radius:50%;background:rgba(6,214,160,.15);display:grid;place-items:center;font-size:1.1rem;flex-shrink:0}
+  .toast .t-text{font-size:.85rem}
+  .toast .t-text strong{display:block;margin-bottom:2px}
+
+  /* Loading shimmer for AI processing */
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  .shimmer{background:linear-gradient(90deg,var(--card) 25%,rgba(6,214,160,.1) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+</style>
+</head>
+<body>
+
+<!-- PARTICLES BACKGROUND -->
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="container nav-inner">
+    <div class="logo">
+      <div class="logo-icon">🚦</div>
+      <span>CamTraffic<span style="color:var(--accent)">AI</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#problem">The Problem</a></li>
+      <li><a href="#solutions">Solutions</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#planner">Route Planner</a></li>
+      <li><a href="#simulation">Simulation</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('planner').scrollIntoView({behavior:'smooth'})" style="padding:10px 22px;font-size:.85rem">Try Demo</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"><canvas id="heroCanvas"></canvas></div>
+  <div class="hero-overlay"></div>
+  <div class="container hero-content" style="animation:slideUp .8s ease .2s both">
+    <div class="hero-badge"><span class="dot"></span> Live AI Optimization — Cambridge</div>
+    <h1>Smarter Streets,<br><span class="highlight">Happier Cambridge</span></h1>
+    <p>An AI-powered urban mobility platform that orchestrates traffic flows, public transport, cycling, and autonomous vehicles to make Cambridge the world's most efficiently moving city.</p>
+    <div class="hero-buttons">
+      <button class="btn btn-primary" onclick="document.getElementById('planner').scrollIntoView({behavior:'smooth'})">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        Plan My Route
+      </button>
+      <button class="btn btn-outline" onclick="document.getElementById('simulation').scrollIntoView({behavior:'smooth'})">Watch Simulation</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num" data-count="34">0</div><div class="label">% Less Congestion</div></div>
+      <div class="hero-stat"><div class="num" data-count="12">0</div><div class="label">Min Avg. Time Saved</div></div>
+      <div class="hero-stat"><div class="num" data-count="28">0</div><div class="label">% CO₂ Reduction</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM STATEMENT -->
+<section class="section" id="problem">
+  <div class="container">
+    <div class="problem-hero">
+      <div class="section-label animate-in" style="color:var(--accent3)">The Challenge</div>
+      <div class="section-title animate-in" style="background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Cambridge Has a Traffic Crisis</div>
+      <div class="section-sub animate-in" style="max-width:700px;margin:0 auto">Cambridge faces gridlock that costs the local economy millions, chokes air quality, and frustrates 130,000+ daily commuters. Add thousands of daily food and parcel deliveries flooding narrow streets, and the system breaks down.</div>
+    </div>
+
+    <div class="problem-questions animate-in">
+      <div class="problem-card">
+        <span class="pq-number">01</span>
+        <div class="pq-icon">🚨</div>
+        <h3>How will Cambridge address the existing and growing traffic?</h3>
+        <p>The city's medieval road network was never designed for 21st-century demand. With 25% growth in commuter traffic projected by 2030 and limited space for new roads, Cambridge needs a fundamentally different approach. Expanding infrastructure alone cannot solve this &mdash; the solution must be intelligent.</p>
+        <a class="answer-link" onclick="document.getElementById('solutions').scrollIntoView({behavior:'smooth'})">See Our Answer <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="problem-card">
+        <span class="pq-number">02</span>
+        <div class="pq-icon">🔄</div>
+        <h3>How to make mobility more efficient?</h3>
+        <p>Today's transport modes operate in silos &mdash; buses, cyclists, cars, and pedestrians compete for the same space without coordination. Real efficiency requires an AI brain that orchestrates all modes together, predicts demand, and adapts in real-time to move more people with less friction.</p>
+        <a class="answer-link" onclick="document.getElementById('solutions').scrollIntoView({behavior:'smooth'})">See Our Answer <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>
+
+    <div class="crisis-stats animate-in">
+      <div class="crisis-stat">
+        <div class="cs-value" data-crisis="42">0</div>
+        <div class="cs-label">Minutes lost per commuter per day in congestion</div>
+      </div>
+      <div class="crisis-stat">
+        <div class="cs-value" data-crisis="23">0%</div>
+        <div class="cs-label">Bus reliability drop during peak hours</div>
+      </div>
+      <div class="crisis-stat">
+        <div class="cs-value">&pound;370M</div>
+        <div class="cs-label">Annual cost of congestion to Cambridge economy</div>
+      </div>
+      <div class="crisis-stat">
+        <div class="cs-value" data-crisis="25">0%</div>
+        <div class="cs-label">Projected traffic growth by 2030 without intervention</div>
+      </div>
+      <div class="crisis-stat">
+        <div class="cs-value">8,000+</div>
+        <div class="cs-label">Daily delivery vehicles clogging narrow city streets</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section class="section" id="solutions">
+  <div class="container">
+    <div class="solution-intro">
+      <div class="section-label animate-in">Our Answer</div>
+      <div class="section-title animate-in">AI-Powered Solutions That Actually Work</div>
+      <div class="section-sub animate-in">Each solution directly addresses Cambridge's core traffic problems with measurable, deployable technology.</div>
+    </div>
+
+    <div class="answer-bridge animate-in">
+      <div class="answer-summary">
+        <div class="as-q">Q1: How will Cambridge address existing &amp; growing traffic?</div>
+        <div class="as-a">By deploying <span>predictive AI signal control</span> at 180+ junctions, <span>spreading demand</span> across time and routes, coordinating <span>delivery vehicles off-peak</span>, and integrating <span>autonomous vehicles</span> &mdash; all tested on a <span>digital twin</span> before going live.</div>
+      </div>
+      <div class="answer-summary">
+        <div class="as-q">Q2: How to make mobility more efficient?</div>
+        <div class="as-a">By unifying all transport and deliveries into a <span>single AI-optimised platform</span>, making buses <span>demand-responsive</span>, using <span>computer vision</span> at junctions, and a <span>carbon incentive engine</span> to nudge commuters toward faster, greener choices.</div>
+      </div>
+    </div>
+
+    <div class="solutions-grid">
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Growing Traffic</div>
+        <div class="sol-icon" style="background:rgba(6,214,160,.12);color:var(--accent)">🧠</div>
+        <h3>Predictive Signal Optimization</h3>
+        <p>AI analyses historical patterns and real-time sensor data to adjust traffic light timing across 180+ junctions simultaneously. Reduces stop-and-go by predicting congestion 45 minutes before it forms.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">34% less congestion</span>
+          <span class="sol-metric">94% prediction accuracy</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Mobility Efficiency</div>
+        <div class="sol-icon" style="background:rgba(17,138,178,.12);color:var(--accent2)">🔗</div>
+        <h3>Unified Multi-Modal Platform</h3>
+        <p>One system connects buses, bikes, e-scooters, autonomous shuttles, and park-and-ride into seamless journeys. Commuters get a single real-time route that mixes modes for fastest, cheapest, or greenest travel.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">12 min average saved</span>
+          <span class="sol-metric">6 modes integrated</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Growing Traffic</div>
+        <div class="sol-icon" style="background:rgba(239,71,111,.12);color:var(--accent3)">📡</div>
+        <h3>Dynamic Demand Distribution</h3>
+        <p>Instead of everyone on Hills Road at 8:30 AM, AI spreads demand across time and routes. Works with employers and the university to suggest staggered schedules and alternative corridors in real-time.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">22% peak reduction</span>
+          <span class="sol-metric">Live rerouting</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Mobility Efficiency</div>
+        <div class="sol-icon" style="background:rgba(255,209,102,.12);color:var(--accent4)">🚌</div>
+        <h3>Adaptive Public Transport</h3>
+        <p>Buses dynamically adjust frequency and routes based on real-time demand. During a concert at the Corn Exchange or exam week at the university, the system automatically deploys extra capacity where needed.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">94% punctuality</span>
+          <span class="sol-metric">Demand-responsive</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Growing Traffic</div>
+        <div class="sol-icon" style="background:rgba(167,139,250,.12);color:#a78bfa">🚘</div>
+        <h3>Autonomous Vehicle Integration</h3>
+        <p>Shared AV shuttles fill first/last-mile gaps, connecting park-and-rides to employment hubs. V2X communication enables the fleet to coordinate with traffic signals for zero-delay corridors.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">V2X connected</span>
+          <span class="sol-metric">Shared fleet model</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Mobility Efficiency</div>
+        <div class="sol-icon" style="background:rgba(6,214,160,.12);color:var(--accent)">🌱</div>
+        <h3>Carbon-Aware Incentive Engine</h3>
+        <p>Every journey shows its CO&#8322; impact. A gamified rewards system nudges commuters toward greener choices &mdash; cycling, bus, or walking. Partners like employers and the council can sponsor green credits.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">28% CO&#8322; reduction</span>
+          <span class="sol-metric">Gamified rewards</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Growing Traffic</div>
+        <div class="sol-icon" style="background:rgba(255,150,50,.12);color:#ff9632">📦</div>
+        <h3>Smart Delivery Coordination</h3>
+        <p>AI assigns time-slots and routes to Deliveroo riders, Amazon vans, and grocery trucks so they avoid peak commuter hours. Consolidation hubs at the city edge offload to cargo e-bikes for last-mile delivery through narrow streets.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">40% fewer delivery vans</span>
+          <span class="sol-metric">Off-peak routing</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Growing Traffic</div>
+        <div class="sol-icon" style="background:rgba(100,200,255,.12);color:#64c8ff">🌐</div>
+        <h3>Digital Twin of Cambridge</h3>
+        <p>A real-time virtual replica of every road, junction, and transport mode. The council can simulate closing a road, adding a bus lane, or changing signal timing and see the impact instantly &mdash; before deploying in the real world.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">Risk-free testing</span>
+          <span class="sol-metric">Real-time mirror</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Mobility Efficiency</div>
+        <div class="sol-icon" style="background:rgba(239,71,111,.12);color:var(--accent3)">👁️</div>
+        <h3>Computer Vision Junctions</h3>
+        <p>AI cameras at key intersections count 🚗 cars, 🚴 cyclists, 🚶 pedestrians, and 🛵 delivery riders in real-time, feeding data directly to the signal optimiser. No expensive hardware sensors needed &mdash; just cameras and edge AI.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">25% faster travel</span>
+          <span class="sol-metric">Edge AI powered</span>
+        </div>
+      </div>
+
+      <div class="solution-card animate-in">
+        <div class="sol-answers">Answers: Mobility Efficiency</div>
+        <div class="sol-icon" style="background:rgba(167,139,250,.12);color:#a78bfa">🛴</div>
+        <h3>Micro-Mobility Rebalancing</h3>
+        <p>AI predicts where e-scooter and bike-share demand will spike &mdash; like when lectures end at 5pm &mdash; and pre-positions vehicles there. Solves the empty-dock problem and connects seamlessly to bus and AV routes.</p>
+        <div class="sol-metrics">
+          <span class="sol-metric">Pre-positioned</span>
+          <span class="sol-metric">Demand-predicted</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before / After Comparison -->
+    <div class="comparison-strip animate-in">
+      <div class="comp-side before">
+        <h4>Cambridge Today</h4>
+        <div class="comp-items">
+          <div class="comp-item">42 min wasted daily in congestion</div>
+          <div class="comp-item">Buses, bikes, and cars operate in silos</div>
+          <div class="comp-item">Fixed signal timing ignores real demand</div>
+          <div class="comp-item">No real-time route alternatives</div>
+          <div class="comp-item">Delivery vans clog narrow streets at peak hours</div>
+          <div class="comp-item">Growing emissions and gridlock</div>
+        </div>
+      </div>
+      <div class="comp-arrow">&#10132;</div>
+      <div class="comp-side after">
+        <h4>Cambridge with CamTrafficAI</h4>
+        <div class="comp-items">
+          <div class="comp-item">12 min average commute time saved</div>
+          <div class="comp-item">Unified multi-modal journey planner</div>
+          <div class="comp-item">AI-optimized signals across 180+ junctions</div>
+          <div class="comp-item">Live rerouting and demand spreading</div>
+          <div class="comp-item">Deliveries consolidated to cargo e-bikes off-peak</div>
+          <div class="comp-item">28% CO&#8322; reduction in year one</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DASHBOARD -->
+<section class="section" id="dashboard">
+  <div class="container">
+    <div class="section-label animate-in">Live Intelligence</div>
+    <div class="section-title animate-in">Real-Time City Dashboard</div>
+    <div class="section-sub animate-in">AI continuously monitors and optimizes traffic across Cambridge, processing 2M+ data points per minute.</div>
+
+    <div class="dash-grid">
+      <div class="dash-card animate-in">
+        <div class="icon" style="background:rgba(6,214,160,.12);color:var(--accent)">🚗</div>
+        <div class="value" id="liveTraffic">12,847</div>
+        <div class="label">Active Vehicles Tracked</div>
+        <div class="trend trend-up">↑ 3.2% optimized flow</div>
+      </div>
+      <div class="dash-card animate-in">
+        <div class="icon" style="background:rgba(17,138,178,.12);color:var(--accent2)">🚴</div>
+        <div class="value" id="liveCyclists">3,421</div>
+        <div class="label">Cyclists on Network</div>
+        <div class="trend trend-up">↑ 18% vs last month</div>
+      </div>
+      <div class="dash-card animate-in">
+        <div class="icon" style="background:rgba(255,209,102,.12);color:var(--accent4)">🚌</div>
+        <div class="value" id="liveBuses">94%</div>
+        <div class="label">Buses On Time</div>
+        <div class="trend trend-up">↑ 12% since AI launch</div>
+      </div>
+      <div class="dash-card animate-in">
+        <div class="icon" style="background:rgba(255,150,50,.12);color:#ff9632">📦</div>
+        <div class="value" id="liveDeliveries">1,247</div>
+        <div class="label">Deliveries Coordinated</div>
+        <div class="trend trend-up">↑ 40% off-peak routed</div>
+      </div>
+      <div class="dash-card animate-in">
+        <div class="icon" style="background:rgba(239,71,111,.12);color:var(--accent3)">⚡</div>
+        <div class="value" id="liveAI">2.1M</div>
+        <div class="label">AI Decisions / Min</div>
+        <div class="trend trend-up">Real-time processing</div>
+      </div>
+    </div>
+
+    <div class="chart-container animate-in">
+      <div class="chart-header">
+        <div>
+          <h3 style="font-weight:700;margin-bottom:4px">Traffic Flow Analysis</h3>
+          <p style="font-size:.85rem;color:var(--muted)">AI-optimized vs traditional routing</p>
+        </div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="switchChart('day',this)">Today</button>
+          <button class="chart-tab" onclick="switchChart('week',this)">Week</button>
+          <button class="chart-tab" onclick="switchChart('month',this)">Month</button>
+        </div>
+      </div>
+      <canvas id="flowChart" class="chart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-label animate-in">AI Capabilities</div>
+    <div class="section-title animate-in">Intelligence That Moves a City</div>
+    <div class="section-sub animate-in">Nine interconnected AI systems working in harmony to transform Cambridge mobility.</div>
+
+    <div class="features-grid">
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(6,214,160,.12);color:var(--accent)">🧠</div>
+        <h3>Predictive Traffic AI</h3>
+        <p>Deep learning models trained on 5 years of Cambridge data predict congestion 45 minutes ahead with 94% accuracy, enabling proactive signal adjustment.</p>
+        <span class="feature-tag">LSTM Neural Networks</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(17,138,178,.12);color:var(--accent2)">🔄</div>
+        <h3>Dynamic Load Balancing</h3>
+        <p>Distributes traffic load across alternative routes in real-time, preventing bottlenecks on key corridors like the A14, M11, and Hills Road.</p>
+        <span class="feature-tag">Multi-Agent Optimization</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(239,71,111,.12);color:var(--accent3)">🗺️</div>
+        <h3>Multi-Modal Routing</h3>
+        <p>Combines cycling, buses, park-and-ride, walking, and autonomous vehicles into seamless journeys optimized for time, cost, and carbon footprint.</p>
+        <span class="feature-tag">Dijkstra + Reinforcement Learning</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(255,209,102,.12);color:var(--accent4)">🤖</div>
+        <h3>AV Fleet Coordination</h3>
+        <p>Integrates with Waymo and autonomous shuttles, coordinating fleet positioning for optimal coverage and minimal empty miles across the city.</p>
+        <span class="feature-tag">V2X Communication</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(6,214,160,.12);color:var(--accent)">📊</div>
+        <h3>Demand Forecasting</h3>
+        <p>Predicts commuter demand by area, time, and event—enabling universities and employers to stagger schedules and reduce peak-hour strain.</p>
+        <span class="feature-tag">Transformer Models</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(17,138,178,.12);color:var(--accent2)">🌱</div>
+        <h3>Carbon-Aware Routing</h3>
+        <p>Every route suggestion includes a carbon score. The AI nudges users toward greener options with gamified rewards and real-time impact tracking.</p>
+        <span class="feature-tag">Green Incentive Engine</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(100,200,255,.12);color:#64c8ff">🌐</div>
+        <h3>Digital Twin Engine</h3>
+        <p>A real-time virtual replica of Cambridge's entire road network. Test signal changes, road closures, or new bus routes in simulation before deploying them live.</p>
+        <span class="feature-tag">Real-Time Simulation</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(239,71,111,.12);color:var(--accent3)">👁️</div>
+        <h3>Computer Vision Junctions</h3>
+        <p>AI cameras at intersections detect and count 🚗 🚴 🚶 🛵 in real-time, feeding live data to the signal optimizer without expensive in-road sensors.</p>
+        <span class="feature-tag">Edge AI + YOLO</span>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(255,150,50,.12);color:#ff9632">📦</div>
+        <h3>Delivery Optimisation</h3>
+        <p>Coordinates food, grocery, and parcel deliveries into off-peak windows. Edge consolidation hubs feed cargo e-bikes 🚲📦 for quiet, zero-emission last-mile delivery.</p>
+        <span class="feature-tag">Last-Mile AI</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUTE PLANNER -->
+<section class="section" id="planner">
+  <div class="container">
+    <div class="section-label animate-in">Interactive Demo</div>
+    <div class="section-title animate-in">Plan Your Cambridge Commute</div>
+    <div class="section-sub animate-in">Enter your commuting requirements and let our AI find the optimal route.</div>
+
+    <div class="planner-layout">
+      <div class="planner-form animate-in">
+        <div class="form-group">
+          <label>📍 From</label>
+          <input type="text" id="fromInput" placeholder="e.g. Cherry Hinton" list="locations" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>📍 To</label>
+          <input type="text" id="toInput" placeholder="e.g. Cambridge Science Park" list="locations" autocomplete="off">
+        </div>
+        <datalist id="locations">
+          <option value="Cambridge Station">
+          <option value="Cambridge Science Park">
+          <option value="Addenbrooke's Hospital">
+          <option value="Judge Business School">
+          <option value="King's College">
+          <option value="Cherry Hinton">
+          <option value="Trumpington Park & Ride">
+          <option value="Milton">
+          <option value="Girton">
+          <option value="Madingley Road">
+          <option value="West Cambridge">
+          <option value="Mill Road">
+          <option value="Grafton Centre">
+          <option value="ARM Holdings, Fulbourn Rd">
+          <option value="AstraZeneca, Biomedical Campus">
+          <option value="Microsoft Research, 21 Station Rd">
+        </datalist>
+        <div class="form-row">
+          <div class="form-group">
+            <label>🕐 Depart</label>
+            <input type="time" id="departTime" value="08:30">
+          </div>
+          <div class="form-group">
+            <label>📅 Day</label>
+            <select id="daySelect">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+          </div>
+        </div>
+        <div class="slider-group">
+          <label><span>⏱️ Time Priority</span><span id="timeVal">50%</span></label>
+          <input type="range" min="0" max="100" value="50" id="timeSlider" oninput="document.getElementById('timeVal').textContent=this.value+'%'">
+        </div>
+        <div class="slider-group">
+          <label><span>🌱 Eco Priority</span><span id="ecoVal">50%</span></label>
+          <input type="range" min="0" max="100" value="50" id="ecoSlider" oninput="document.getElementById('ecoVal').textContent=this.value+'%'">
+        </div>
+        <label style="font-size:.85rem;font-weight:600;color:var(--muted);display:block;margin-bottom:10px">🎯 Preferences</label>
+        <div class="prefs-grid">
+          <div class="pref-chip active" onclick="togglePref(this)"><span class="check">✓</span>Cycling</div>
+          <div class="pref-chip" onclick="togglePref(this)"><span class="check">✓</span>Bus</div>
+          <div class="pref-chip" onclick="togglePref(this)"><span class="check">✓</span>AV Shuttle</div>
+          <div class="pref-chip active" onclick="togglePref(this)"><span class="check">✓</span>Walking</div>
+          <div class="pref-chip" onclick="togglePref(this)"><span class="check">✓</span>Park & Ride</div>
+          <div class="pref-chip" onclick="togglePref(this)"><span class="check">✓</span>E-Scooter</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="optimizeRoute()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Optimize with AI
+        </button>
+      </div>
+
+      <div class="map-container animate-in">
+        <canvas id="mapCanvas" class="map-canvas"></canvas>
+        <div class="route-result" id="routeResult">
+          <h4 style="margin-bottom:12px;font-weight:700">🤖 AI-Optimized Routes</h4>
+          <div class="route-cards" id="routeCards"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATION -->
+<section class="section" id="simulation">
+  <div class="container">
+    <div class="section-label animate-in">Live Simulation</div>
+    <div class="section-title animate-in">Watch AI Optimize in Real Time</div>
+    <div class="section-sub animate-in">Compare traditional traffic flow vs AI-optimized flow across Cambridge's road network.</div>
+
+    <div class="sim-panel animate-in">
+      <div class="sim-header">
+        <h3 style="font-weight:700">Traffic Simulation Engine</h3>
+        <div class="sim-controls">
+          <button class="sim-btn active" id="simBtnBoth" onclick="setSimMode('both',this)">Split View</button>
+          <button class="sim-btn" id="simBtnTraditional" onclick="setSimMode('traditional',this)">Traditional Only</button>
+          <button class="sim-btn" id="simBtnAI" onclick="setSimMode('ai',this)">AI Only</button>
+        </div>
+      </div>
+      <div class="sim-canvas-wrap">
+        <canvas id="simCanvas" width="1140" height="450"></canvas>
+      </div>
+      <div class="sim-legend">
+        <div class="sim-legend-item"><span class="dot" style="background:var(--accent3)"></span> Congested</div>
+        <div class="sim-legend-item"><span class="dot" style="background:var(--accent4)"></span> Moderate</div>
+        <div class="sim-legend-item"><span class="dot" style="background:var(--accent)"></span> Free Flow</div>
+        <div class="sim-legend-item">🚗 Car</div>
+        <div class="sim-legend-item">🚴 Cyclist</div>
+        <div class="sim-legend-item">🚌 Bus</div>
+        <div class="sim-legend-item">📦 Delivery</div>
+        <div class="sim-legend-item">🛵 Rider</div>
+        <div class="sim-legend-item">🤖 AV</div>
+        <div class="sim-legend-item">🚶 Pedestrian</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="section" id="roadmap">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:64px">
+      <div class="section-label animate-in">Implementation Plan</div>
+      <div class="section-title animate-in">From Concept to Cambridge-Wide Deployment</div>
+      <div class="section-sub animate-in" style="margin:0 auto">A phased, practical rollout designed to demonstrate value early and scale with confidence.</div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item animate-in">
+        <div class="tl-content">
+          <div class="tl-phase">Phase 1 &mdash; Months 1-3</div>
+          <h3>Pilot Zone: Station to Science Park Corridor</h3>
+          <p>Deploy AI signal optimization on the highest-traffic corridor. Install IoT sensors at 12 key junctions. Launch multi-modal app beta with 500 university testers.</p>
+          <div class="tl-tags"><span>12 Junctions</span><span>500 Beta Users</span><span>Sensor Network</span></div>
+        </div>
+        <div class="tl-dot"></div>
+      </div>
+      <div class="tl-item animate-in">
+        <div class="tl-content">
+          <div class="tl-phase">Phase 2 &mdash; Months 4-6</div>
+          <h3>Public Transport + Delivery Hub Pilot</h3>
+          <p>Integrate Stagecoach bus telemetry for dynamic scheduling. Launch first delivery consolidation hub at Trumpington with cargo e-bike last-mile. Begin employer partnership programme for staggered commutes.</p>
+          <div class="tl-tags"><span>Bus API Live</span><span>Delivery Hub</span><span>Cargo E-Bikes</span><span>Employer Partners</span></div>
+        </div>
+        <div class="tl-dot"></div>
+      </div>
+      <div class="tl-item animate-in">
+        <div class="tl-content">
+          <div class="tl-phase">Phase 3 &mdash; Months 7-9</div>
+          <h3>Autonomous Vehicle Pilot &amp; City-Wide Scaling</h3>
+          <p>Launch Waymo AV shuttle pilot connecting Trumpington P&amp;R to Biomedical Campus. Scale AI signals to 80+ junctions. Roll out carbon rewards programme to all app users.</p>
+          <div class="tl-tags"><span>AV Pilot</span><span>80+ Junctions</span><span>Carbon Rewards</span></div>
+        </div>
+        <div class="tl-dot"></div>
+      </div>
+      <div class="tl-item animate-in">
+        <div class="tl-content">
+          <div class="tl-phase">Phase 4 &mdash; Months 10-12</div>
+          <h3>Full Network + Digital Twin &amp; Delivery Citywide</h3>
+          <p>180+ junctions under AI control. Digital twin live for council planning. All delivery partners on-platform with 3 consolidation hubs. Publish year-one impact report: 34% congestion reduction, 28% CO&#8322; savings, 40% fewer delivery vans in centre.</p>
+          <div class="tl-tags"><span>180+ Junctions</span><span>Digital Twin</span><span>3 Delivery Hubs</span><span>Impact Report</span></div>
+        </div>
+        <div class="tl-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section class="section" id="ecosystem">
+  <div class="container">
+    <div class="section-label animate-in">Collaborative Ecosystem</div>
+    <div class="section-title animate-in">Building Together</div>
+    <div class="section-sub animate-in">A powerful coalition of technology leaders, government, and academia.</div>
+
+    <div class="eco-grid">
+      <div class="eco-card animate-in">
+        <div class="eco-avatar" style="background:rgba(6,214,160,.1)">🚘</div>
+        <h3>Waymo</h3>
+        <p>Autonomous vehicle fleet integration, V2X data sharing, and joint safety protocols for mixed traffic.</p>
+        <span class="eco-tag" style="background:rgba(6,214,160,.1);color:var(--accent)">AV Partner</span>
+      </div>
+      <div class="eco-card animate-in">
+        <div class="eco-avatar" style="background:rgba(17,138,178,.1)">🏛️</div>
+        <h3>Cambridgeshire Council</h3>
+        <p>Traffic signal API access, road infrastructure data, planning permissions, and policy alignment.</p>
+        <span class="eco-tag" style="background:rgba(17,138,178,.1);color:var(--accent2)">Government</span>
+      </div>
+      <div class="eco-card animate-in">
+        <div class="eco-avatar" style="background:rgba(239,71,111,.1)">🎓</div>
+        <h3>University of Cambridge</h3>
+        <p>30,000+ students & staff commuters, research collaboration, campus integration, and behavioral studies.</p>
+        <span class="eco-tag" style="background:rgba(239,71,111,.1);color:var(--accent3)">Academic</span>
+      </div>
+      <div class="eco-card animate-in">
+        <div class="eco-avatar" style="background:rgba(255,209,102,.1)">🔬</div>
+        <h3>Cambridge Science Park</h3>
+        <p>Major employment hub with 8,000+ daily commuters. Priority zone for AI-managed shuttle routes.</p>
+        <span class="eco-tag" style="background:rgba(255,209,102,.1);color:var(--accent4)">Enterprise</span>
+      </div>
+      <div class="eco-card animate-in">
+        <div class="eco-avatar" style="background:rgba(6,214,160,.1)">🚌</div>
+        <h3>Stagecoach East</h3>
+        <p>Real-time bus telemetry feeds, dynamic schedule adjustment, and coordinated demand-responsive transport.</p>
+        <span class="eco-tag" style="background:rgba(6,214,160,.1);color:var(--accent)">Transit</span>
+      </div>
+      <div class="eco-card animate-in">
+        <div class="eco-avatar" style="background:rgba(17,138,178,.1)">🏥</div>
+        <h3>Addenbrooke's Hospital</h3>
+        <p>Emergency vehicle priority corridors, shift-based demand prediction, and patient transport optimization.</p>
+        <span class="eco-tag" style="background:rgba(17,138,178,.1);color:var(--accent2)">Healthcare</span>
+      </div>
+      <div class="eco-card animate-in">
+        <div class="eco-avatar" style="background:rgba(255,150,50,.1)">📦</div>
+        <h3>Delivery Partners</h3>
+        <p>Deliveroo, Amazon Logistics, and Tesco — coordinated delivery windows, edge consolidation hubs, and cargo e-bike last-mile integration.</p>
+        <span class="eco-tag" style="background:rgba(255,150,50,.1);color:#ff9632">Logistics</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="container">
+    <div style="margin-bottom:48px">
+      <div class="section-label" style="color:rgba(10,14,26,.6)">Projected Impact — Year One</div>
+      <div class="section-title">Transforming Cambridge Mobility</div>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-item">
+        <span class="number" data-target="34">0</span><span class="suffix">%</span>
+        <div class="desc">Reduction in congestion</div>
+      </div>
+      <div class="impact-item">
+        <span class="number" data-target="28">0</span><span class="suffix">%</span>
+        <div class="desc">Lower CO₂ emissions</div>
+      </div>
+      <div class="impact-item">
+        <span class="number" data-target="156">0</span><span class="suffix">K</span>
+        <div class="desc">Daily optimized journeys</div>
+      </div>
+      <div class="impact-item">
+        <span class="number" data-target="12">0</span><span class="suffix"> min</span>
+        <div class="desc">Avg. commute time saved</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="section-label animate-in">Get Involved</div>
+    <div class="section-title animate-in">Ready to Move<br>Cambridge Forward?</div>
+    <div class="section-sub animate-in">Join our coalition of universities, companies, and the council to build the future of urban mobility.</div>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap" class="animate-in">
+      <button class="btn btn-primary" onclick="showToast('🎉','Partnership Request Sent!','Our team will reach out within 24 hours.')">Become a Partner</button>
+      <button class="btn btn-outline" onclick="showToast('📧','Subscribed!','You\'ll receive our monthly mobility insights.')">Stay Updated</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>Cambridge Traffic Optimizer — Judge Business School Entrepreneurship Project 2026</p>
+    <p style="margin-top:6px;font-size:.75rem;color:rgba(148,163,184,.6)">Powered by AI · Built for Cambridge · Designed for the Future</p>
+  </div>
+</footer>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<script>
+// ─── PARTICLES ────────────────────────────────────────────
+const pc = document.getElementById('particles');
+const pctx = pc.getContext('2d');
+let particles = [];
+function resizeParticles(){pc.width=window.innerWidth;pc.height=window.innerHeight}
+window.addEventListener('resize',resizeParticles);
+resizeParticles();
+for(let i=0;i<60;i++){particles.push({x:Math.random()*pc.width,y:Math.random()*pc.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*2+1,o:Math.random()*.3+.1})}
+function animateParticles(){
+  pctx.clearRect(0,0,pc.width,pc.height);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=pc.width;if(p.x>pc.width)p.x=0;
+    if(p.y<0)p.y=pc.height;if(p.y>pc.height)p.y=0;
+    pctx.beginPath();pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    pctx.fillStyle=`rgba(6,214,160,${p.o})`;pctx.fill();
+  });
+  // lines
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){
+        pctx.beginPath();pctx.moveTo(particles[i].x,particles[i].y);
+        pctx.lineTo(particles[j].x,particles[j].y);
+        pctx.strokeStyle=`rgba(6,214,160,${.08*(1-dist/120)})`;
+        pctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ─── HERO CANVAS (Road Network Viz) ──────────────────────
+const hc = document.getElementById('heroCanvas');
+const hctx = hc.getContext('2d');
+function resizeHero(){hc.width=hc.parentElement.clientWidth;hc.height=hc.parentElement.clientHeight}
+window.addEventListener('resize',resizeHero);
+resizeHero();
+
+// Cambridge-inspired road network
+const roads = [];
+const nodes = [];
+for(let i=0;i<18;i++){nodes.push({x:Math.random()*hc.width,y:Math.random()*hc.height})}
+for(let i=0;i<nodes.length;i++){
+  const nearest=nodes.map((n,j)=>({j,d:Math.hypot(n.x-nodes[i].x,n.y-nodes[i].y)})).filter(n=>n.j!==i).sort((a,b)=>a.d-b.d);
+  for(let k=0;k<Math.min(3,nearest.length);k++){
+    if(!roads.some(r=>(r.a===i&&r.b===nearest[k].j)||(r.a===nearest[k].j&&r.b===i))){
+      roads.push({a:i,b:nearest[k].j,flow:Math.random()});
+    }
+  }
+}
+
+// Vehicles on hero roads with emoji types
+const heroEmojis=['🚗','🚗','🚗','🚴','🚴','🚌','🛵','📦','🚶','🛴'];
+let heroVehicles=[];
+for(let i=0;i<40;i++){
+  const road=roads[Math.floor(Math.random()*roads.length)];
+  heroVehicles.push({road,t:Math.random(),speed:.001+Math.random()*.003,color:Math.random()>.7?'#118ab2':'#06d6a0',emoji:heroEmojis[Math.floor(Math.random()*heroEmojis.length)]});
+}
+
+function animateHero(){
+  hctx.clearRect(0,0,hc.width,hc.height);
+  // roads
+  roads.forEach(r=>{
+    const a=nodes[r.a],b=nodes[r.b];
+    hctx.beginPath();hctx.moveTo(a.x,a.y);hctx.lineTo(b.x,b.y);
+    hctx.strokeStyle=`rgba(6,214,160,${.06+r.flow*.08})`;hctx.lineWidth=1;hctx.stroke();
+  });
+  // nodes
+  nodes.forEach(n=>{
+    hctx.beginPath();hctx.arc(n.x,n.y,3,0,Math.PI*2);
+    hctx.fillStyle='rgba(6,214,160,.2)';hctx.fill();
+  });
+  // vehicles with emojis
+  heroVehicles.forEach(v=>{
+    v.t+=v.speed;if(v.t>1){v.t=0;v.road=roads[Math.floor(Math.random()*roads.length)]}
+    const a=nodes[v.road.a],b=nodes[v.road.b];
+    const x=a.x+(b.x-a.x)*v.t,y=a.y+(b.y-a.y)*v.t;
+    hctx.font='10px serif';hctx.textAlign='center';hctx.textBaseline='middle';
+    hctx.fillText(v.emoji,x,y);
+  });
+  requestAnimationFrame(animateHero);
+}
+animateHero();
+
+// ─── NAV SCROLL ──────────────────────────────────────────
+window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50)});
+
+// ─── SCROLL ANIMATIONS ──────────────────────────────────
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}});
+},{threshold:.15});
+document.querySelectorAll('.animate-in').forEach(el=>observer.observe(el));
+
+// ─── COUNTER ANIMATIONS ─────────────────────────────────
+function animateCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target=+el.dataset.count;let current=0;
+    const step=target/40;
+    const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer)}el.textContent=Math.round(current)},40);
+  });
+  // Impact section counters
+  document.querySelectorAll('[data-target]').forEach(el=>{
+    const target=+el.dataset.target;let current=0;
+    const step=target/50;
+    const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer)}el.textContent=Math.round(current)},30);
+  });
+}
+const counterObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){animateCounters();counterObs.disconnect()}});
+},{threshold:.3});
+counterObs.observe(document.querySelector('.hero-stats'));
+
+// Impact counters
+const impactObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('[data-target]').forEach(el=>{
+        const target=+el.dataset.target;let current=0;
+        const step=target/50;
+        const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer)}el.textContent=Math.round(current)},30);
+      });
+      impactObs.disconnect();
+    }
+  });
+},{threshold:.3});
+impactObs.observe(document.getElementById('impact'));
+
+// ─── CRISIS STATS COUNTER ────────────────────────────────
+const crisisObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('[data-crisis]').forEach(el=>{
+        const target=+el.dataset.crisis;let current=0;
+        const step=target/45;
+        const suffix=el.textContent.replace('0','');
+        const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer)}el.textContent=Math.round(current)+suffix},35);
+      });
+      crisisObs.disconnect();
+    }
+  });
+},{threshold:.3});
+const crisisSection=document.querySelector('.crisis-stats');
+if(crisisSection)crisisObs.observe(crisisSection);
+
+// ─── LIVE DASHBOARD NUMBERS ──────────────────────────────
+setInterval(()=>{
+  const el=document.getElementById('liveTraffic');
+  const v=12847+Math.floor(Math.random()*200-100);
+  el.textContent=v.toLocaleString();
+},3000);
+setInterval(()=>{
+  const el=document.getElementById('liveCyclists');
+  el.textContent=(3421+Math.floor(Math.random()*80-40)).toLocaleString();
+},4000);
+setInterval(()=>{
+  const el=document.getElementById('liveDeliveries');
+  if(el) el.textContent=(1247+Math.floor(Math.random()*60-30)).toLocaleString();
+},3500);
+
+// ─── TRAFFIC FLOW CHART ─────────────────────────────────
+const flowCanvas = document.getElementById('flowChart');
+const fctx = flowCanvas.getContext('2d');
+let chartData = generateChartData('day');
+
+function generateChartData(mode){
+  const points = mode==='day'?24:mode==='week'?7:30;
+  const labels=[];const traditional=[];const ai=[];
+  for(let i=0;i<points;i++){
+    labels.push(mode==='day'?`${i}:00`:mode==='week'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]:`Day ${i+1}`);
+    const base=mode==='day'?
+      (i>=7&&i<=9?80+Math.random()*15:i>=16&&i<=18?75+Math.random()*15:30+Math.random()*20):
+      40+Math.random()*40;
+    traditional.push(base);
+    ai.push(base*(0.55+Math.random()*0.15));
+  }
+  return{labels,traditional,ai};
+}
+
+function drawChart(){
+  const dpr=window.devicePixelRatio||1;
+  const rect=flowCanvas.getBoundingClientRect();
+  flowCanvas.width=rect.width*dpr;flowCanvas.height=300*dpr;
+  fctx.scale(dpr,dpr);
+  const W=rect.width,H=300,pad={t:20,r:20,b:40,l:50};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  fctx.clearRect(0,0,W,H);
+
+  const maxVal=100;
+  const data=chartData;
+  const n=data.labels.length;
+  const stepX=cW/(n-1);
+
+  // Grid lines
+  for(let i=0;i<=5;i++){
+    const y=pad.t+cH*(1-i/5);
+    fctx.beginPath();fctx.moveTo(pad.l,y);fctx.lineTo(W-pad.r,y);
+    fctx.strokeStyle='rgba(255,255,255,.05)';fctx.stroke();
+    fctx.fillStyle='rgba(148,163,184,.5)';fctx.font='11px system-ui';fctx.textAlign='right';
+    fctx.fillText(Math.round(maxVal*i/5)+'%',pad.l-8,y+4);
+  }
+
+  // X labels
+  fctx.textAlign='center';
+  const labelSkip=n>12?Math.ceil(n/12):1;
+  for(let i=0;i<n;i+=labelSkip){
+    fctx.fillStyle='rgba(148,163,184,.5)';fctx.font='11px system-ui';
+    fctx.fillText(data.labels[i],pad.l+i*stepX,H-pad.b+20);
+  }
+
+  // Area + line helper
+  function drawLine(vals,color,fillColor){
+    fctx.beginPath();
+    vals.forEach((v,i)=>{
+      const x=pad.l+i*stepX,y=pad.t+cH*(1-v/maxVal);
+      i===0?fctx.moveTo(x,y):fctx.lineTo(x,y);
+    });
+    fctx.strokeStyle=color;fctx.lineWidth=2.5;fctx.stroke();
+    // area
+    const area=new Path2D();
+    vals.forEach((v,i)=>{
+      const x=pad.l+i*stepX,y=pad.t+cH*(1-v/maxVal);
+      i===0?area.moveTo(x,y):area.lineTo(x,y);
+    });
+    area.lineTo(pad.l+(n-1)*stepX,pad.t+cH);area.lineTo(pad.l,pad.t+cH);area.closePath();
+    const grad=fctx.createLinearGradient(0,pad.t,0,pad.t+cH);
+    grad.addColorStop(0,fillColor);grad.addColorStop(1,'rgba(0,0,0,0)');
+    fctx.fillStyle=grad;fctx.fill(area);
+  }
+
+  drawLine(data.traditional,'#ef476f','rgba(239,71,111,.1)');
+  drawLine(data.ai,'#06d6a0','rgba(6,214,160,.1)');
+
+  // Legend
+  fctx.font='bold 11px system-ui';
+  [{label:'Traditional',color:'#ef476f',x:pad.l},{label:'AI-Optimized',color:'#06d6a0',x:pad.l+130}].forEach(l=>{
+    fctx.fillStyle=l.color;fctx.beginPath();fctx.arc(l.x,pad.t-6,5,0,Math.PI*2);fctx.fill();
+    fctx.fillStyle='rgba(226,232,240,.8)';fctx.textAlign='left';fctx.fillText(l.label,l.x+12,pad.t-2);
+  });
+}
+
+function switchChart(mode,btn){
+  document.querySelectorAll('.chart-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  chartData=generateChartData(mode);drawChart();
+}
+window.addEventListener('resize',drawChart);
+setTimeout(drawChart,300);
+
+// ─── MAP CANVAS ──────────────────────────────────────────
+const mapC = document.getElementById('mapCanvas');
+const mctx = mapC.getContext('2d');
+
+// Cambridge locations
+const locations = {
+  'Cambridge Station':{x:.45,y:.82},
+  'Cambridge Science Park':{x:.55,y:.15},
+  "Addenbrooke's Hospital":{x:.55,y:.88},
+  'Judge Business School':{x:.48,y:.52},
+  "King's College":{x:.44,y:.48},
+  'Cherry Hinton':{x:.72,y:.78},
+  'Trumpington Park & Ride':{x:.42,y:.95},
+  'Milton':{x:.58,y:.08},
+  'Girton':{x:.22,y:.2},
+  'Madingley Road':{x:.2,y:.42},
+  'West Cambridge':{x:.18,y:.5},
+  'Mill Road':{x:.55,y:.62},
+  'Grafton Centre':{x:.56,y:.48},
+  'ARM Holdings, Fulbourn Rd':{x:.78,y:.65},
+  'AstraZeneca, Biomedical Campus':{x:.6,y:.92},
+  'Microsoft Research, 21 Station Rd':{x:.48,y:.7}
+};
+
+// Road connections for the map
+const mapRoads = [
+  ['Cambridge Station','Judge Business School'],['Judge Business School',"King's College"],
+  ["King's College",'Grafton Centre'],['Grafton Centre','Mill Road'],
+  ['Mill Road','Cherry Hinton'],['Cherry Hinton','ARM Holdings, Fulbourn Rd'],
+  ['Cambridge Station','Microsoft Research, 21 Station Rd'],
+  ['Microsoft Research, 21 Station Rd','Mill Road'],
+  ["Addenbrooke's Hospital",'AstraZeneca, Biomedical Campus'],
+  ['Cambridge Station',"Addenbrooke's Hospital"],
+  ['Trumpington Park & Ride',"Addenbrooke's Hospital"],
+  ['Trumpington Park & Ride','Cambridge Station'],
+  ['Judge Business School','Madingley Road'],['Madingley Road','West Cambridge'],
+  ['Madingley Road','Girton'],['Girton','Cambridge Science Park'],
+  ['Cambridge Science Park','Milton'],['Cambridge Science Park','Grafton Centre'],
+  ['Judge Business School','Grafton Centre'],['West Cambridge','Girton'],
+  ["King's College",'Cambridge Station'],['Mill Road',"Addenbrooke's Hospital"],
+  ['Cherry Hinton',"Addenbrooke's Hospital"],
+];
+
+let mapVehicles=[];
+let activeRoutes=[];
+let mapAnimFrame;
+
+function initMap(){
+  const dpr=window.devicePixelRatio||1;
+  const rect=mapC.getBoundingClientRect();
+  mapC.width=rect.width*dpr;mapC.height=rect.height*dpr;
+  mctx.scale(dpr,dpr);
+  const W=rect.width,H=rect.height;
+
+  // Generate moving vehicles with emoji types
+  const mapEmojiTypes=[
+    {emoji:'🚗',w:1},{emoji:'🚗',w:1},{emoji:'🚗',w:1},
+    {emoji:'🚴',w:1},{emoji:'🚴',w:1},
+    {emoji:'🚌',w:.6},{emoji:'🛵',w:.8},{emoji:'📦',w:.7},
+    {emoji:'🚶',w:.4},{emoji:'🛴',w:.7},{emoji:'🤖',w:.5}
+  ];
+  mapVehicles=[];
+  for(let i=0;i<35;i++){
+    const road=mapRoads[Math.floor(Math.random()*mapRoads.length)];
+    const from=locations[road[0]],to=locations[road[1]];
+    const type=mapEmojiTypes[Math.floor(Math.random()*mapEmojiTypes.length)];
+    if(from&&to){
+      mapVehicles.push({from,to,t:Math.random(),speed:(.002+Math.random()*.004)*type.w,
+        emoji:type.emoji});
+    }
+  }
+  animateMap(W,H);
+}
+
+function animateMap(W,H){
+  mctx.clearRect(0,0,W,H);
+  // Background
+  mctx.fillStyle='#0f1729';mctx.fillRect(0,0,W,H);
+
+  // River Cam (aesthetic curve)
+  mctx.beginPath();
+  mctx.moveTo(W*.35,0);
+  mctx.bezierCurveTo(W*.38,H*.3,W*.45,H*.5,W*.42,H);
+  mctx.strokeStyle='rgba(17,138,178,.2)';mctx.lineWidth=12;mctx.stroke();
+  mctx.strokeStyle='rgba(17,138,178,.1)';mctx.lineWidth=24;mctx.stroke();
+
+  // Roads
+  mapRoads.forEach(([a,b])=>{
+    const fa=locations[a],fb=locations[b];
+    if(!fa||!fb)return;
+    mctx.beginPath();mctx.moveTo(fa.x*W,fa.y*H);mctx.lineTo(fb.x*W,fb.y*H);
+    mctx.strokeStyle='rgba(255,255,255,.08)';mctx.lineWidth=2;mctx.stroke();
+  });
+
+  // Active routes highlight
+  activeRoutes.forEach((route,ri)=>{
+    const colors=['#06d6a0','#118ab2','#ffd166'];
+    const color=colors[ri%3];
+    for(let i=0;i<route.length-1;i++){
+      const a=locations[route[i]],b=locations[route[i+1]];
+      if(!a||!b)continue;
+      mctx.beginPath();mctx.moveTo(a.x*W,a.y*H);mctx.lineTo(b.x*W,b.y*H);
+      mctx.strokeStyle=color;mctx.lineWidth=3;mctx.setLineDash([8,4]);mctx.stroke();
+      mctx.setLineDash([]);
+      // Animated dot along route
+      const t=(Date.now()%(3000+ri*500))/(3000+ri*500);
+      const px=a.x*W+(b.x*W-a.x*W)*t,py=a.y*H+(b.y*H-a.y*H)*t;
+      mctx.beginPath();mctx.arc(px,py,4,0,Math.PI*2);mctx.fillStyle=color;mctx.fill();
+      mctx.beginPath();mctx.arc(px,py,8,0,Math.PI*2);mctx.fillStyle=color.slice(0,-1)+',0.2)';
+      mctx.fillStyle=`${color}33`;mctx.fill();
+    }
+  });
+
+  // Location nodes
+  Object.entries(locations).forEach(([name,pos])=>{
+    const x=pos.x*W,y=pos.y*H;
+    mctx.beginPath();mctx.arc(x,y,5,0,Math.PI*2);
+    mctx.fillStyle='rgba(6,214,160,.6)';mctx.fill();
+    mctx.beginPath();mctx.arc(x,y,8,0,Math.PI*2);
+    mctx.fillStyle='rgba(6,214,160,.15)';mctx.fill();
+    // Label
+    mctx.font='bold 9px system-ui';mctx.fillStyle='rgba(226,232,240,.7)';
+    mctx.textAlign='center';
+    const shortName=name.replace(', Fulbourn Rd','').replace(', Biomedical Campus','').replace(', 21 Station Rd','');
+    mctx.fillText(shortName,x,y-12);
+  });
+
+  // Vehicles with emojis
+  mapVehicles.forEach(v=>{
+    v.t+=v.speed;
+    if(v.t>1){v.t=0;const road=mapRoads[Math.floor(Math.random()*mapRoads.length)];v.from=locations[road[0]];v.to=locations[road[1]]}
+    if(!v.from||!v.to)return;
+    const x=v.from.x*W+(v.to.x*W-v.from.x*W)*v.t;
+    const y=v.from.y*H+(v.to.y*H-v.from.y*H)*v.t;
+    mctx.font='12px serif';mctx.textAlign='center';mctx.textBaseline='middle';
+    mctx.fillText(v.emoji,x,y);
+  });
+
+  mapAnimFrame=requestAnimationFrame(()=>animateMap(W,H));
+}
+window.addEventListener('resize',()=>{cancelAnimationFrame(mapAnimFrame);initMap()});
+setTimeout(initMap,500);
+
+// ─── ROUTE PLANNER LOGIC ─────────────────────────────────
+function togglePref(el){el.classList.toggle('active')}
+
+function optimizeRoute(){
+  const from=document.getElementById('fromInput').value||'Judge Business School';
+  const to=document.getElementById('toInput').value||'Cambridge Science Park';
+  if(!from||!to)return;
+
+  // Show loading
+  const btn=event.target.closest('.btn');
+  const orig=btn.innerHTML;
+  btn.innerHTML='<span class="shimmer" style="display:inline-block;width:100%;height:20px;border-radius:4px"></span>';
+  btn.disabled=true;
+
+  setTimeout(()=>{
+    btn.innerHTML=orig;btn.disabled=false;
+
+    // Generate routes (find paths through our network)
+    const routes = generateRoutes(from,to);
+    activeRoutes = routes.map(r=>r.path);
+
+    // Display route cards
+    const container = document.getElementById('routeCards');
+    container.innerHTML='';
+    routes.forEach((r,i)=>{
+      const card=document.createElement('div');
+      card.className=`route-option ${i===0?'selected':''}`;
+      card.onclick=()=>{document.querySelectorAll('.route-option').forEach(c=>c.classList.remove('selected'));card.classList.add('selected')};
+      card.innerHTML=`
+        <div class="ro-type">${r.mode} ${i===0?'<span class="ro-badge green">AI Pick</span>':''}${r.eco?'<span class="ro-badge green">Eco</span>':''}</div>
+        <div class="ro-time">${r.time}</div>
+        <div class="ro-detail">${r.detail}</div>
+        <div class="ro-detail" style="margin-top:6px;color:var(--accent)">${r.carbon}</div>
+      `;
+      container.appendChild(card);
+    });
+
+    document.getElementById('routeResult').classList.add('show');
+    showToast('🧠','Route Optimized!',`Found ${routes.length} optimal routes from ${from} to ${to}`);
+  },1800);
+}
+
+function generateRoutes(from,to){
+  const timePri=+document.getElementById('timeSlider').value;
+  const ecoPri=+document.getElementById('ecoSlider').value;
+  const prefs=[...document.querySelectorAll('.pref-chip.active')].map(p=>p.textContent.trim().replace('✓',''));
+
+  // Simplified path generation
+  const allLocs=Object.keys(locations);
+  const fromLoc=allLocs.find(l=>l.toLowerCase().includes(from.toLowerCase().split(' ')[0]))||'Judge Business School';
+  const toLoc=allLocs.find(l=>l.toLowerCase().includes(to.toLowerCase().split(' ')[0]))||'Cambridge Science Park';
+
+  // Generate diverse route options
+  const routes=[];
+  const baseMins=8+Math.floor(Math.random()*25);
+
+  if(prefs.includes('Cycling')||prefs.length===0){
+    routes.push({
+      mode:'🚴 Cycle',path:findPath(fromLoc,toLoc,0),
+      time:`${baseMins+2} min`,
+      detail:`${(baseMins*0.15+0.5).toFixed(1)} km · Mostly cycle lanes`,
+      carbon:'0g CO₂ · 🌱 Zero emission',eco:true
+    });
+  }
+  routes.push({
+    mode:'🤖 AI Multi-Modal',path:findPath(fromLoc,toLoc,1),
+    time:`${baseMins} min`,
+    detail:`Bus → Walk → ${prefs.includes('AV Shuttle')?'AV Shuttle':'E-Scooter'}`,
+    carbon:`${Math.floor(baseMins*3.2)}g CO₂ · ${Math.floor(60+Math.random()*30)}% less than driving`,eco:false
+  });
+  if(prefs.includes('Bus')||prefs.length===0){
+    routes.push({
+      mode:'🚌 Express Bus',path:findPath(fromLoc,toLoc,2),
+      time:`${baseMins+5} min`,
+      detail:`Citi ${Math.floor(Math.random()*8+1)} · Every ${Math.floor(Math.random()*5+5)} min`,
+      carbon:`${Math.floor(baseMins*4.1)}g CO₂`,eco:false
+    });
+  }
+  if(prefs.includes('AV Shuttle')){
+    routes.push({
+      mode:'🚘 Waymo AV',path:findPath(fromLoc,toLoc,1),
+      time:`${baseMins+1} min`,
+      detail:'Autonomous vehicle · Shared ride',
+      carbon:`${Math.floor(baseMins*2.8)}g CO₂ · Electric`,eco:true
+    });
+  }
+  return routes;
+}
+
+function findPath(from,to,variant){
+  // Simple path finder for visualization
+  const path=[from];
+  const intermediates=Object.keys(locations).filter(l=>l!==from&&l!==to);
+  // Add 1-2 intermediate stops for visual interest
+  const mid=intermediates[Math.floor(Math.random()*intermediates.length)];
+  if(variant>0&&mid)path.push(mid);
+  path.push(to);
+  return path;
+}
+
+// ─── SIMULATION ──────────────────────────────────────────
+const simC=document.getElementById('simCanvas');
+const sctx=simC.getContext('2d');
+let simMode='both';
+
+// Simulation road network
+class SimNetwork{
+  constructor(offsetX,W,H,isAI){
+    this.offsetX=offsetX;this.W=W;this.H=H;this.isAI=isAI;
+    this.nodes=[];this.edges=[];this.vehicles=[];
+    this.init();
+  }
+  init(){
+    // Grid-like road network
+    const cols=6,rows=4;
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        this.nodes.push({
+          x:this.offsetX+40+c*(this.W-80)/(cols-1),
+          y:40+r*(this.H-80)/(rows-1),
+          congestion:0
+        });
+      }
+    }
+    // Horizontal edges
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols-1;c++){
+        this.edges.push({a:r*cols+c,b:r*cols+c+1,congestion:0,capacity:8});
+      }
+    }
+    // Vertical edges
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols;c++){
+        this.edges.push({a:r*cols+c,b:(r+1)*cols+c,congestion:0,capacity:8});
+      }
+    }
+    // Some diagonal shortcuts
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols-1;c++){
+        if(Math.random()>.6){
+          this.edges.push({a:r*cols+c,b:(r+1)*cols+c+1,congestion:0,capacity:5});
+        }
+      }
+    }
+    // Spawn vehicles
+    for(let i=0;i<(this.isAI?35:35);i++){this.spawnVehicle()}
+  }
+  spawnVehicle(){
+    const edge=this.edges[Math.floor(Math.random()*this.edges.length)];
+    const isAV=this.isAI&&Math.random()>.75;
+    const isDelivery=Math.random()>.85;
+    const emojis=isAV?'🤖':isDelivery?(Math.random()>.5?'📦':'🛵'):
+      ['🚗','🚗','🚗','🚴','🚌','🚶'][Math.floor(Math.random()*6)];
+    this.vehicles.push({
+      edge,t:Math.random(),
+      speed:this.isAI?.006+Math.random()*.008:.003+Math.random()*.006,
+      isAV,isDelivery,
+      emoji:emojis,
+      color:isAV?'#a78bfa':isDelivery?'#ff9632':this.isAI?'#118ab2':'#ef476f'
+    });
+  }
+  update(){
+    // Update congestion
+    this.edges.forEach(e=>e.congestion=0);
+    this.vehicles.forEach(v=>{v.edge.congestion++});
+
+    this.vehicles.forEach(v=>{
+      // AI vehicles avoid congested edges
+      let speedMod=1;
+      if(!this.isAI){
+        speedMod=Math.max(.3,1-v.edge.congestion/v.edge.capacity);
+      }else{
+        speedMod=Math.max(.5,1-v.edge.congestion/(v.edge.capacity*1.5));
+      }
+      v.t+=v.speed*speedMod;
+      if(v.t>=1){
+        v.t=0;
+        const node=v.edge.b;
+        const nextEdges=this.edges.filter(e=>e.a===node||e.b===node);
+        if(nextEdges.length>0){
+          if(this.isAI){
+            // AI picks least congested route
+            nextEdges.sort((a,b)=>a.congestion-b.congestion);
+            v.edge=nextEdges[0];
+          }else{
+            v.edge=nextEdges[Math.floor(Math.random()*nextEdges.length)];
+          }
+          // Ensure correct direction
+          if(v.edge.b===node){const tmp=v.edge.a;v.edge={...v.edge,a:v.edge.b,b:tmp}}
+        }
+      }
+    });
+  }
+  draw(ctx){
+    // Label
+    ctx.font='bold 13px system-ui';
+    ctx.fillStyle='rgba(226,232,240,.8)';
+    ctx.textAlign='center';
+    ctx.fillText(this.isAI?'🤖 AI-Optimized Traffic':'🚗 Traditional Traffic',this.offsetX+this.W/2,24);
+
+    // Draw edges with congestion coloring
+    this.edges.forEach(e=>{
+      const a=this.nodes[e.a],b=this.nodes[e.b];
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      const ratio=Math.min(1,e.congestion/e.capacity);
+      const r=Math.round(239*ratio+6*(1-ratio));
+      const g=Math.round(71*ratio+214*(1-ratio));
+      const b2=Math.round(111*ratio+160*(1-ratio));
+      ctx.strokeStyle=`rgba(${r},${g},${b2},.5)`;
+      ctx.lineWidth=2+ratio*3;ctx.stroke();
+    });
+
+    // Draw nodes
+    this.nodes.forEach(n=>{
+      ctx.beginPath();ctx.arc(n.x,n.y,3,0,Math.PI*2);
+      ctx.fillStyle='rgba(226,232,240,.3)';ctx.fill();
+    });
+
+    // Draw vehicles with emojis
+    this.vehicles.forEach(v=>{
+      const a=this.nodes[v.edge.a],b=this.nodes[v.edge.b];
+      if(!a||!b)return;
+      const x=a.x+(b.x-a.x)*v.t,y=a.y+(b.y-a.y)*v.t;
+      ctx.font='11px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(v.emoji,x,y);
+    });
+  }
+}
+
+let tradNet,aiNet;
+function initSimulation(){
+  const dpr=window.devicePixelRatio||1;
+  const rect=simC.parentElement.getBoundingClientRect();
+  const W=rect.width;
+  simC.style.width=W+'px';simC.style.height='450px';
+  simC.width=W*dpr;simC.height=450*dpr;
+  sctx.scale(dpr,dpr);
+
+  if(simMode==='both'){
+    tradNet=new SimNetwork(0,W/2-10,450,false);
+    aiNet=new SimNetwork(W/2+10,W/2-10,450,true);
+  }else if(simMode==='traditional'){
+    tradNet=new SimNetwork(0,W,450,false);aiNet=null;
+  }else{
+    tradNet=null;aiNet=new SimNetwork(0,W,450,true);
+  }
+}
+
+function animateSim(){
+  const W=simC.width/(window.devicePixelRatio||1);
+  sctx.clearRect(0,0,W,450);
+  sctx.fillStyle='#0f1729';sctx.fillRect(0,0,W,450);
+
+  if(simMode==='both'){
+    // Divider
+    sctx.beginPath();sctx.moveTo(W/2,0);sctx.lineTo(W/2,450);
+    sctx.strokeStyle='rgba(255,255,255,.1)';sctx.lineWidth=1;sctx.setLineDash([4,4]);sctx.stroke();sctx.setLineDash([]);
+  }
+
+  if(tradNet){tradNet.update();tradNet.draw(sctx)}
+  if(aiNet){aiNet.update();aiNet.draw(sctx)}
+
+  requestAnimationFrame(animateSim);
+}
+
+function setSimMode(mode,btn){
+  simMode=mode;
+  document.querySelectorAll('.sim-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  initSimulation();
+}
+
+setTimeout(()=>{initSimulation();animateSim()},600);
+window.addEventListener('resize',initSimulation);
+
+// ─── TOAST NOTIFICATION ──────────────────────────────────
+function showToast(icon,title,text){
+  const container=document.getElementById('toastContainer');
+  const toast=document.createElement('div');
+  toast.className='toast';
+  toast.innerHTML=`<div class="t-icon">${icon}</div><div class="t-text"><strong>${title}</strong>${text}</div>`;
+  container.appendChild(toast);
+  setTimeout(()=>{toast.style.opacity='0';toast.style.transform='translateY(20px)';toast.style.transition='.3s';setTimeout(()=>toast.remove(),300)},4000);
+}
+
+// Welcome toast
+setTimeout(()=>showToast('👋','Welcome to CamTrafficAI','Explore our AI-powered traffic optimization demo!'),2000);
+// Periodic AI insights
+const insights=[
+  ['🧠','AI Insight','Rerouting 340 vehicles from Hills Road due to predicted congestion at 8:45 AM'],
+  ['🚴','Cyclist Alert','Cycle lane on Trumpington St at 92% capacity — suggesting Parker\'s Piece route'],
+  ['🚌','Bus Update','Route Citi 1 adjusted: +2 min frequency during peak to meet demand'],
+  ['🤖','AV Fleet','3 Waymo vehicles repositioned to Biomedical Campus for shift change at 15:00'],
+  ['⚡','Optimization','Signal timing at Lensfield Rd junction updated — 23% throughput improvement'],
+  ['🌱','Green Alert','Morning school run rerouted — saving 12kg CO₂ across 45 journeys'],
+  ['📦','Delivery AI','Rerouted 84 Deliveroo riders to off-peak slots — Mill Road congestion down 31%'],
+  ['🛵','Last Mile','Cargo e-bike fleet deployed from Trumpington hub — 12 grocery deliveries in progress'],
+  ['👁️','Vision AI','Camera at Parker St junction detected 🚴 surge — extending green phase 8 seconds'],
+];
+let insightIdx=0;
+setInterval(()=>{
+  const ins=insights[insightIdx%insights.length];
+  showToast(ins[0],ins[1],ins[2]);
+  insightIdx++;
+},12000);
+
+</script>
+</body>
+</html>
